@@ -1,16 +1,29 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { ArticleModal } from './components/ArticleModal';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { FEATURED_STORY, NAV_ITEMS, NEWS_ARTICLES } from './data/ngoData';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { GetInvolvedPage } from './pages/GetInvolvedPage';
 import { HomePage } from './pages/HomePage';
-import { ImpactPage } from './pages/ImpactPage';
-import { NewsPage } from './pages/NewsPage';
-import { ProgramsPage } from './pages/ProgramsPage';
 import type { NewsArticle, PageRoute } from './types/ngo';
+
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ProgramsPage = lazy(() =>
+  import('./pages/ProgramsPage').then((m) => ({ default: m.ProgramsPage }))
+);
+const ImpactPage = lazy(() =>
+  import('./pages/ImpactPage').then((m) => ({ default: m.ImpactPage }))
+);
+const NewsPage = lazy(() =>
+  import('./pages/NewsPage').then((m) => ({ default: m.NewsPage }))
+);
+const GetInvolvedPage = lazy(() =>
+  import('./pages/GetInvolvedPage').then((m) => ({ default: m.GetInvolvedPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
 
 const PAGE_TITLES: Record<PageRoute, string> = {
   home: 'Hope for Tomorrow NGO – Together for a Better Tomorrow (Concept Demo)',
@@ -99,15 +112,23 @@ export function App() {
       />
 
       <main className="flex-1">
-        {currentPage === 'home' && (
-          <HomePage onNavigate={navigate} onOpenArticle={setActiveArticle} />
-        )}
-        {currentPage === 'about' && <AboutPage onNavigate={navigate} />}
-        {currentPage === 'programs' && <ProgramsPage onNavigate={navigate} />}
-        {currentPage === 'impact' && <ImpactPage onNavigate={navigate} />}
-        {currentPage === 'news' && <NewsPage onOpenArticle={setActiveArticle} />}
-        {currentPage === 'get-involved' && <GetInvolvedPage />}
-        {currentPage === 'contact' && <ContactPage />}
+        <Suspense
+          fallback={
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center text-sm text-slate-500">
+              Loading page...
+            </div>
+          }
+        >
+          {currentPage === 'home' && (
+            <HomePage onNavigate={navigate} onOpenArticle={setActiveArticle} />
+          )}
+          {currentPage === 'about' && <AboutPage onNavigate={navigate} />}
+          {currentPage === 'programs' && <ProgramsPage onNavigate={navigate} />}
+          {currentPage === 'impact' && <ImpactPage onNavigate={navigate} />}
+          {currentPage === 'news' && <NewsPage onOpenArticle={setActiveArticle} />}
+          {currentPage === 'get-involved' && <GetInvolvedPage />}
+          {currentPage === 'contact' && <ContactPage />}
+        </Suspense>
       </main>
 
       <Footer onNavigate={navigate} />
